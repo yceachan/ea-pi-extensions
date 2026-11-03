@@ -29,21 +29,6 @@
 
 验证围绕受影响行为与真实风险。必要检查通过后结束；不为低影响改动堆砌镜像实现的测试，也不无故扩大回归范围。
 
-###  issue-driven
-产品开发过程中，使用`issue-driven`范式。用户提出提出原始issue ，agent按照如下layout 整理本地issue workspace，分析对齐用户需求，商定adr，route.期间如若存在模糊边界或工程限制，应与用户沟通对齐确认方向。
-
-- 应由用户主导引导进入此工作流，仅当用户明确提出issue时采用这种开发文档组织形式；几个轮次内完成的普通工作，直接拟定方案对齐用户然后实施即可。
-
-- issue.md : 记录原始需求和agent分析后的目标spec ticket。，使用adr / route 辅助解释实际技术决策和实施路线。
-- progress.md :  可选文档，复杂需求需要多轮记录实施轨迹和阶段性交付检查，对齐用户真实期望时使用。
-
-```
-.issues/
-|-open/
-||-x-<feat|fix|...>-issue/        issue.md , adr.md , route.md , [progress.md]
-|-closed
-||- arhcvied issues ,write close.md to explain how the issue Meet the completion criteria.
-```
 ### worktree
 并行开发使用worktree.，工作区统一路径`~/worktrees/<prj>/<harness>/<branch>`
 
