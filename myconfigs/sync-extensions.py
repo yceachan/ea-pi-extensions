@@ -91,14 +91,16 @@ def sync(repo, content, prompt, skills):
     if run('git', 'rev-parse', '--show-toplevel', cwd=repo) != str(repo):
         raise ValueError('--repo 必须指向 Git 仓库根目录')
     branch = run('git', 'branch', '--show-current', cwd=repo)
-    if branch != 'main':
-        raise ValueError('自动同步仅在 main 分支运行')
+    if branch != 'config-sync':
+        raise ValueError('自动同步仅在 config-sync 分支的专用 worktree 运行')
     if run('git', 'diff', '--cached', '--name-only', cwd=repo):
         raise ValueError('仓库已有暂存改动，请先处理后再同步')
     # 仅向当前分支已配置的 upstream 推送，失败保留本地提交。
     upstream = run('git', 'rev-parse', '--abbrev-ref', '@{upstream}', cwd=repo)
     remote = run('git', 'config', f'branch.{branch}.remote', cwd=repo)
     remote_ref = run('git', 'config', f'branch.{branch}.merge', cwd=repo)
+    if remote != 'origin' or remote_ref != 'refs/heads/config-sync':
+        raise ValueError('config-sync 的 upstream 必须为 origin/config-sync')
     run('git', 'fetch', remote, cwd=repo)
     pending = run('git', 'rev-list', f'{upstream}..HEAD', cwd=repo).splitlines()
     for commit in pending:
@@ -126,12 +128,13 @@ def sync(repo, content, prompt, skills):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--repo', type=Path, default=Path(__file__).resolve().parents[1], help='mono 仓库根目录')
+    parser.add_argument('--repo', type=Path, required=True, help='config-sync 专用 worktree 根目录')
     parser.add_argument('--print', action='store_true', help='仅输出生成的 shell，不修改仓库')
     args = parser.parse_args()
     repo = args.repo.expanduser().resolve(strict=True)
     listing = run('pi', 'list', cwd=Path.home())
-    content = render(listing, repo)
+    # 本地扩展安装在脚本所属的主工作区，快照写入 --repo 指定的 worktree。
+    content = render(listing, Path(__file__).resolve().parents[1])
     if args.print:
         print(content, end='')
     else:

@@ -4,8 +4,8 @@ After=network-online.target
 
 [Service]
 Type=oneshot
-Environment=PATH=%h/.bun/bin:%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=PATH=%h/.pi/agent/bin:%h/.bun/bin:%h/.local/bin:/usr/local/bin:/usr/bin:/bin
 Environment=GIT_TERMINAL_PROMPT=0
 WorkingDirectory=%h
-ExecStart=/usr/bin/python3 %h/work/pi-agent-harness/mono/myconfigs/sync-extensions.py
+ExecStart=/usr/bin/python3 %h/work/pi-agent-harness/mono/myconfigs/sync-extensions.py --repo %h/worktrees/mono/pi/config-sync
 TimeoutStartSec=5min
