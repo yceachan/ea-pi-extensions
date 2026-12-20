@@ -1,0 +1,3 @@
+interface:
+  display_name: "跨会话开发接续"
+  short_description: "从历史会话找回已采纳的方案和后续纠偏，核对实际产物后接续任务"
